@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>GALAK189 Lihat Lokasi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial;text-align:center;padding:50px;background:#020617;color:#e5e7eb;}
+</style>
+</head>
+<body>
+<h2>📌 Lokasi User GALAK189</h2>
+<div id="map">Memuat data...</div>
+
+<script>
+async function loadLocations(){
+  try{
+    const res = await fetch("/api/location");
+    const data = await res.json();
+    if(data.length===0){ document.getElementById("map").textContent="Belum ada data lokasi"; return; }
+    let html = "";
+    data.forEach(u=>{
+      html += `User: ${u.user}<br>
+               Lat: ${u.lat}, Lon: ${u.lon}, Acc: ${u.acc}m<br>
+               <a href="https://www.google.com/maps?q=${u.lat},${u.lon}" target="_blank" style="color:#22c55e">📍 Lihat di Maps</a><hr>`;
+    });
+    document.getElementById("map").innerHTML = html;
+  }catch(e){
+    document.getElementById("map").textContent="Error load lokasi";
+  }
+}
+
+// load pertama
+loadLocations();
+// update tiap 5 detik
+setInterval(loadLocations,5000);
+</script>
+</body>
+</html>

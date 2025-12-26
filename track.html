@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>GALAK189 Track Lokasi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial;text-align:center;padding:50px;background:#0f172a;color:#fff;}
+button{padding:10px 20px;margin-top:15px;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer;}
+</style>
+</head>
+<body>
+<h2>📍 Kirim Lokasi GALAK189</h2>
+<div id="status">Menunggu lokasi...</div>
+<button id="enableBtn" style="display:none">Aktifkan Lokasi</button>
+
+<script>
+const statusEl = document.getElementById("status");
+const btn = document.getElementById("enableBtn");
+const userId = "user_" + Math.floor(Math.random()*10000); // bisa ganti dengan username login
+
+function sendLocation(lat, lon, acc){
+  fetch("/api/location", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ user:userId, lat, lon, acc })
+  }).then(res=>res.json())
+    .then(data=>{ statusEl.textContent = "Lokasi terkirim"; })
+    .catch(err=>{ statusEl.textContent="Error kirim lokasi"; });
+}
+
+function getLocation(){
+  if(!("geolocation" in navigator)){
+    statusEl.textContent="Browser tidak mendukung Geolocation";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const lat = pos.coords.latitude.toFixed(6);
+      const lon = pos.coords.longitude.toFixed(6);
+      const acc = pos.coords.accuracy.toFixed(1);
+      statusEl.innerHTML = `✅ Lokasi berhasil diambil:<br>Lat: ${lat}, Lon: ${lon}, Akurasi: ${acc}m`;
+      sendLocation(lat, lon, acc);
+      btn.style.display="none";
+    },
+    err=>{
+      if(err.code===1){
+        statusEl.textContent="❌ Izin lokasi ditolak. Aktifkan untuk melanjutkan.";
+        btn.style.display="inline-block";
+      } else {
+        statusEl.textContent="❌ Terjadi kesalahan saat mengambil lokasi";
+        btn.style.display="inline-block";
+      }
+    },
+    { enableHighAccuracy:true, timeout:15000, maximumAge:0 }
+  );
+}
+
+btn.addEventListener("click", ()=>{
+  alert("Aktifkan lokasi di HP Anda, lalu klik OK");
+  getLocation();
+});
+
+getLocation();
+</script>
+</body>
+</html>
